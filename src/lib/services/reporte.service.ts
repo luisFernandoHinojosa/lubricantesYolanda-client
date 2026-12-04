@@ -16,6 +16,8 @@ import type {
 	ClientesReportData,
 	EmpleadosReportFilters,
 	EmpleadosReportData,
+	ArqueoSemanalFilters,
+	ArqueoSemanalReportData,
 	ReportApiResponse
 } from '$lib/interfaces/reporte.interface';
 
@@ -150,6 +152,20 @@ class ReporteService {
 
 		const response = await apiMilenium.get<ReportApiResponse<EmpleadosReportData>>(
 			`/reportes/empleados?${params.toString()}`
+		);
+		return response.data;
+	}
+
+	async getArqueoSemanalReport(filters: ArqueoSemanalFilters): Promise<ArqueoSemanalReportData> {
+		const params = new URLSearchParams();
+
+		if (filters.desde) params.append('desde', filters.desde);
+		if (filters.hasta) params.append('hasta', filters.hasta);
+		if (filters.id_sucursal) params.append('id_sucursal', filters.id_sucursal);
+		if (filters.id_categoria) params.append('id_categoria', filters.id_categoria);
+
+		const response = await apiMilenium.get<ReportApiResponse<ArqueoSemanalReportData>>(
+			`/reportes/arqueo-semanal?${params.toString()}`
 		);
 		return response.data;
 	}

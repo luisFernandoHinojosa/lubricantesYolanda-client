@@ -23,10 +23,14 @@ export const PAGE_W = 210; // A4 portrait width mm
 export const PAGE_H = 297; // A4 portrait height mm
 export const MARGIN = 16; // left / right margin mm
 
+/** Ancho / alto reales de la página (sirve para hojas verticales y horizontales). */
+export const pageW = (doc: jsPDF): number => doc.internal.pageSize.getWidth();
+export const pageH = (doc: jsPDF): number => doc.internal.pageSize.getHeight();
+
 // ─── Create Base Document ─────────────────────────────────────────────────────
-export function createPdfDoc(): jsPDF {
+export function createPdfDoc(orientation: 'portrait' | 'landscape' = 'portrait'): jsPDF {
 	return new jsPDF({
-		orientation: 'portrait',
+		orientation,
 		unit: 'mm',
 		format: 'a4'
 	});
@@ -47,6 +51,7 @@ export function addPdfHeader(
 	}
 ): number {
 	const { reportTitle, reportSubtitle, desde, hasta, extraInfo } = options;
+	const PAGE_W = pageW(doc);
 
 	// Background strip
 	doc.setFillColor(...PDF_COLORS.primary);
@@ -82,7 +87,7 @@ export function addPdfHeader(
 
 		const parts: string[] = [];
 		if (reportSubtitle) parts.push(reportSubtitle);
-		if (desde && hasta) parts.push(`Período: ${desde} → ${hasta}`);
+		if (desde && hasta) parts.push(`Período: ${desde} al ${hasta}`);
 		if (extraInfo) parts.push(extraInfo);
 
 		doc.text(parts.join('   •   '), MARGIN, 35);
@@ -101,6 +106,8 @@ export function addPdfFooter(doc: jsPDF): void {
 	const totalPages = (
 		doc as jsPDF & { internal: { getNumberOfPages: () => number } }
 	).internal.getNumberOfPages();
+	const PAGE_W = pageW(doc);
+	const PAGE_H = pageH(doc);
 
 	for (let i = 1; i <= totalPages; i++) {
 		doc.setPage(i);
@@ -124,6 +131,7 @@ export function addPdfFooter(doc: jsPDF): void {
  * Draws a visual section heading. Returns next Y position.
  */
 export function addSectionTitle(doc: jsPDF, y: number, title: string): number {
+	const PAGE_W = pageW(doc);
 	// Left accent bar
 	doc.setFillColor(...PDF_COLORS.primary);
 	doc.rect(MARGIN, y, 3, 5.5, 'F');
@@ -154,6 +162,7 @@ export interface KpiCell {
  * @param cells Array of cells – max 4 per row recommended for A4 portrait.
  */
 export function addKpiRow(doc: jsPDF, y: number, cells: KpiCell[]): number {
+	const PAGE_W = pageW(doc);
 	const available = PAGE_W - MARGIN * 2;
 	const gap = 3;
 	const cellW = (available - gap * (cells.length - 1)) / cells.length;
@@ -229,7 +238,7 @@ export function addPdfTable(doc: jsPDF, opts: PdfTableOptions): number {
  * Returns a new Y if content would overflow the page, adding a new page.
  */
 export function ensurePageSpace(doc: jsPDF, y: number, needed = 40): number {
-	if (y + needed > PAGE_H - 16) {
+	if (y + needed > pageH(doc) - 16) {
 		doc.addPage();
 		return 14;
 	}

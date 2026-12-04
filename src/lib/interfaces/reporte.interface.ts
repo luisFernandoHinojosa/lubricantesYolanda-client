@@ -368,3 +368,99 @@ export interface ReportApiResponse<T> {
 	status: string;
 	data: T;
 }
+
+// ─── Arqueo semanal ──────────────────────────────────────────────────────────
+export interface ArqueoSemanalFilters {
+	desde?: string;
+	hasta?: string;
+	id_sucursal?: string;
+	id_categoria?: string;
+}
+
+/** Cantidades en la unidad base del producto */
+export interface ArqueoProducto {
+	id: string;
+	codigo: string;
+	nombre: string;
+	categoria: string;
+	marca: string;
+	unidad: string;
+	stock_inicial: number;
+	ingresos: number;
+	ventas: number;
+	devoluciones: number;
+	anulaciones: number;
+	ajustes: number;
+	traslados: number;
+	stock_final: number;
+	stock_actual: number;
+	stock_minimo: number;
+	bajo_minimo: boolean;
+	unidades_vendidas_netas: number;
+	importe_vendido: number;
+	costo_unitario: number;
+	valor_inicial: number;
+	valor_final: number;
+	tuvo_movimiento: boolean;
+}
+
+export interface ArqueoResumenInventario {
+	total_productos: number;
+	productos_con_movimiento: number;
+	productos_bajo_minimo: number;
+	productos_stock_negativo: number;
+	unidades_inicial: number;
+	unidades_ingresadas: number;
+	unidades_vendidas: number;
+	unidades_devueltas: number;
+	unidades_ajustadas: number;
+	unidades_trasladadas: number;
+	unidades_final: number;
+	valor_inicial: number;
+	valor_final: number;
+	importe_vendido: number;
+}
+
+export interface ArqueoCaja {
+	cantidad_ventas: number;
+	subtotal: number;
+	descuentos: number;
+	total_ventas: number;
+	por_metodo: Record<string, number>;
+	total_cobrado: number;
+	devoluciones: number;
+	diferencia_cambios: number;
+	otros_ingresos: number;
+	egresos: number;
+	balance_neto: number;
+}
+
+export interface ArqueoControl {
+	anuladas: { cantidad: number; valor_total: number };
+	devoluciones: { cantidad: number; monto: number };
+	descuentos_otorgados: number;
+}
+
+export interface ArqueoSesionCaja {
+	id: string;
+	fecha_apertura: string;
+	fecha_cierre: string | null;
+	estado: string;
+	cajero: string;
+	monto_apertura: number;
+	monto_teorico: number;
+	monto_cierre: number;
+	diferencia: number | null;
+	cantidad_ventas: number;
+	total_ventas: number;
+}
+
+export interface ArqueoSemanalReportData {
+	periodo: { desde: string; hasta: string };
+	sucursal: string | null;
+	resumen_inventario: ArqueoResumenInventario;
+	productos: ArqueoProducto[];
+	caja: ArqueoCaja;
+	control: ArqueoControl;
+	sesiones_caja: ArqueoSesionCaja[];
+}

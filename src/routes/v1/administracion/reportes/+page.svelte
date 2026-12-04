@@ -9,7 +9,8 @@
 		UsersIcon,
 		UserIcon,
 		ArrowLeftIcon,
-		TredingUpIcon
+		TredingUpIcon,
+		ClipboardIcon
 	} from '$lib/icons/outline';
 	import { Heading, Button } from '$lib/components/ui';
 	import VentasReport from '$lib/components/features/reportes/ventas/VentasReport.svelte';
@@ -20,6 +21,7 @@
 	import ProductosReport from '$lib/components/features/reportes/productos/ProductosReport.svelte';
 	import ClientesReport from '$lib/components/features/reportes/clientes/ClientesReport.svelte';
 	import EmpleadosReport from '$lib/components/features/reportes/empleados/EmpleadosReport.svelte';
+	import ArqueoSemanalReport from '$lib/components/features/reportes/arqueo/ArqueoSemanalReport.svelte';
 	import { CoinIcon, ReportAnalyticsIcon } from '$lib/icons/solid';
 	import { MainLayout } from '$lib/components/layout';
 
@@ -54,6 +56,12 @@
 			name: 'Inventario',
 			description: 'Gestión de existencias y movimiento de productos',
 			reports: [
+				{
+					id: 'arqueo',
+					title: 'Arqueo Semanal',
+					description: 'Stock inicial, ventas y stock final de la semana, con hoja de conteo',
+					icon: ClipboardIcon
+				},
 				{
 					id: 'inventario',
 					title: 'Stock Actual',
@@ -192,6 +200,8 @@
 					<ClientesReport />
 				{:else if activeReport === 'empleados'}
 					<EmpleadosReport />
+				{:else if activeReport === 'arqueo'}
+					<ArqueoSemanalReport />
 				{:else}
 					<div
 						class="flex h-96 flex-col items-center justify-center rounded-3xl border border-dashed border-light-four bg-light-one text-center"
